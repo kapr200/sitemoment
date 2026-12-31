@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="margin:0">
+<title>Test z počítačových sítí</title>
+<meta name="claude:search" content="Interaktivní český test ABCD z počítačových sítí. Vyberete témata, počet otázek a režim, odpovídáte a uvidíte vyhodnocení s vysvětlením a zopakováním chyb. Kvíz pro přípravu na zkoušku.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one narrow column; setup -> question -> result. Accents follow UTP pair colours */
+:root{--bg:#070d1a;--card:#101a2c;--fg:#e6edf7;--mut:#8fa0ba;--line:#283750;--acc:#35c9b4;--acct:#04201c;--ok:#5fd394;--okbg:#10352a;--no:#ff8f8f;--nobg:#3b1a24;--warn:#f4c04e;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,"Segoe UI",sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:780px;margin:0 auto;padding-block:28px 48px}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 6px}
+h2{font-size:1.2rem;line-height:1.4;margin:0 0 16px;text-wrap:balance}
+.pairs{display:flex;height:6px;margin:14px 0 22px}.pairs i{flex:1}
+.mut{color:var(--mut)}.small{font-size:.85rem;font-family:var(--mono)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:16px}
+fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}legend{font-weight:600;margin-bottom:8px}
+label{display:flex;gap:10px;align-items:baseline;padding:6px 0;cursor:pointer}
+label span:nth-child(2){flex:1}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row label{padding:0}
+.row>span,label>span,.card{min-width:0;overflow-wrap:anywhere}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 16px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--acct);font-weight:600}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt{display:flex;gap:12px;width:100%;text-align:left;margin-bottom:10px;opacity:1!important;overflow-wrap:anywhere}
+.opt b{font-family:var(--mono);color:var(--acc)}
+.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--nobg);border-color:var(--no)}
+.bar{height:6px;background:var(--line);margin:8px 0 18px}.bar i{display:block;height:100%;background:var(--acc)}
+.score{font:700 3rem/1.1 var(--mono)}
+.note{margin:4px 0 14px;min-height:1.5em}
+.good{color:var(--ok)}.bad{color:var(--no)}
+select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;max-width:100%;min-width:0;width:100%}
+.tools{padding:14px}.tools .row{margin-top:12px}
+.warn{color:var(--warn);border-color:var(--warn)}.danger{color:var(--no);border-color:var(--no)}
+.tag{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:10px;color:var(--mut);font-size:.8rem}
+.tag b{color:var(--acc)}
+.badge{color:var(--acc);font:600 .85rem var(--mono)}
+.q .opt{background:var(--bg)}.q .opt.ok{background:var(--okbg)}.q .opt.no{background:var(--nobg)}
+.q .opt:disabled:not(.ok):not(.no){opacity:.45!important}
+.fb{border:1px solid;border-radius:6px;padding:12px 14px;margin-top:16px;font-size:.92rem}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.no{background:var(--nobg);border-color:var(--no)}
+.fbh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px}
+.again{background:none;border:0;padding:0;text-decoration:underline;font-size:.85rem;font-weight:600}
+</style>
+<main id="app"></main>
+<script>
+const RAW=`#Referenční modely a Cisco IOS|cv. 1 a Q1-48
+Kolik vrstev má referenční model ISO/OSI?|7|4|5|6|ISO/OSI má sedm vrstev, TCP/IP čtyři.
+Která z uvedených vrstev NEPATŘÍ do modelu TCP/IP?|relační|transportní|aplikační|síťového rozhraní|Relační a prezentační vrstva jsou samostatně jen v ISO/OSI.
+Jak se nazývá datová jednotka na data-linkové vrstvě?|rámec|paket|segment|bit|Segment je na transportní, paket na síťové a rámec na data-linkové vrstvě.
+Které adresy se používají na síťové vrstvě?|IP adresy|MAC adresy|čísla portů|VLAN ID|MAC patří na L2, porty na transportní vrstvu.
+Které vrstvy ISO/OSI zpracovává běžný L2 přepínač?|pouze první a druhou|pouze druhou a třetí|pouze první|první až čtvrtou|Switch implementuje funkce L1 a L2.
+Co se při průchodu paketu routerem typicky změní na vrstvě 2?|zdrojová i cílová MAC adresa|pouze cílová MAC adresa|zdrojová i cílová IP adresa|nic, rámec projde beze změny|Router rámec rozbalí a sestaví nový pro další linku.
+Na které vrstvě pracuje protokol ICMP, který používá ping?|na síťové|na transportní|na aplikační|na data-linkové|ICMP je protokol síťové vrstvy, vyšší vrstvy v něm nejsou.
+Kterým příkazem přejdete v Cisco IOS z uživatelského do privilegovaného režimu?|enable|configure terminal|interface|login|Po enable se prompt změní z > na #.
+Který prompt odpovídá globálnímu konfiguračnímu režimu?|Switch(config)#|Switch#|Switch>|Switch(config-if)#|Do něj se vstupuje příkazem configure terminal.
+Kterým příkazem zapnete vypnuté rozhraní v Cisco IOS?|no shutdown|shutdown|enable interface|interface up|shutdown vypíná, no shutdown zapíná.
+Jaký filtr ve Wiresharku zobrazí provoz konkrétní IP adresy?|ip.addr==192.168.1.10|ip=192.168.1.10|host:192.168.1.10|addr.ip(192.168.1.10)|Filtr se potvrzuje klávesou Enter.
+Která vrstva ISO/OSI leží mezi transportní a prezentační?|relační|síťová|aplikační|data-linková|Pořadí shora: aplikační, prezentační, relační, transportní, síťová, data-linková, fyzická.
+Který kabel se používá pro připojení ke konzoli přepínače z portu RS232?|konzolový|křížený UTP|optický patch|koaxiální|Na straně switche se zapojuje do portu Console.
+Jaký příkaz zobrazí běžící konfiguraci Cisco zařízení?|show running-config|show version|show startup|list config|show version vypíše verzi IOS a systémové informace.
+Co se podle pravidel laboratoře dělá při úrazu elektrickým proudem jako první?|vypnout proud nouzovým tlačítkem|polít zařízení vodou|vytáhnout postiženého holýma rukama|restartovat rozvaděč|Teprve pak volat záchrannou službu 155 a poskytnout první pomoc.
+#Fyzická vrstva|přednáška 3, cv. 4
+Jaká je obvyklá maximální délka metalického kabelu strukturované kabeláže?|100 m|50 m|185 m|500 m|Počítá se 90 m pevné instalace a 10 m propojů.
+Kolik párů vodičů využívá Ethernet 100 Mbit/s?|2|1|3|4|Od 1 Gbit/s se využívají všechny 4 páry.
+Jaké pořadí standardů zapojení vede ke kříženému kabelu?|jeden konec T568A, druhý T568B|oba konce T568A|oba konce T568B|oba konce zrcadlově otočené|Stejný standard na obou koncích dává přímý kabel.
+Kdy je bez Auto-MDIX potřeba křížený kabel?|switch se switchem|PC se switchem|router se switchem|PC s hubem|Stejný typ zapojení portů (MDI-X a MDI-X) vyžaduje křížení.
+Co dělá funkce Auto MDI-X?|automaticky prohodí vysílací a přijímací páry|automaticky nastaví IP adresu rozhraní|vyjedná napájení po datovém kabelu|zapne záložní linku při výpadku|Díky ní není nutné rozlišovat přímý a křížený kabel.
+Co znamená zkratka UTP?|nestíněná kroucená dvojlinka|opletením stíněná kroucená dvojlinka|fóliově stíněná kroucená dvojlinka|univerzální telefonní propoj|Unshielded Twisted Pair.
+Proč jsou vodiče v páru zkroucené?|kvůli omezení přeslechů|kvůli vyšší pevnosti v tahu|kvůli snazšímu krimpování|kvůli možnosti napájení PoE|Zkrut omezuje přeslechy a udržuje charakteristickou impedanci.
+Která kategorie kabelu jako první z uvedených zvládne 10 Gbit/s na plných 100 m?|Cat 6A|Cat 5e|Cat 6|žádná metalická|Cat 6 dá 10 Gbit/s jen do cca 37 m.
+Jaký maximální výkon poskytuje PoE podle 802.3af?|15,4 W|7,5 W|25,5 W|100 W|PoE+ (802.3at) dává 25,5 W, PoE++ (802.3bt) až 100 W.
+Jaký průměr jádra má jednovidové (singlemode) vlákno?|8 až 10 μm|50 μm|62,5 μm|100 až 125 μm|Multimode má jádro 50 nebo 62,5 μm.
+Jakou barvu má obvykle patch kabel jednovidového vlákna?|žlutou|oranžovou|modrozelenou|fialovou|Oranžová bývá u OM1/OM2, modrozelená u OM3/OM4.
+Co umožňuje vlnový multiplex (WDM)?|více nezávislých kanálů v jednom vláknu|spojení dvou vláken bez sváru|napájení zařízení po optickém vláknu|převod multimode na singlemode bez modulu|Kanály jsou odlišeny vlnovou délkou.
+Jaký je rozdíl mezi half-duplex a full-duplex?|half-duplex střídá směry, full-duplex vysílá oběma současně|half-duplex je jednosměrný, full-duplex střídá směry|half-duplex má poloviční délku kabelu|half-duplex funguje jen po optice|Čistě jednosměrný přenos je simplex.
+Co znamená goodput?|rychlost přenosu užitečných dat|teoretická kapacita média|aktuální rychlost včetně hlaviček|zpoždění tam a zpět|Bandwidth je kapacita, throughput aktuální rychlost, goodput jen užitečná data.
+Který standard odpovídá generaci Wi-Fi 6?|802.11ax|802.11ac|802.11n|802.11be|n = Wi-Fi 4, ac = Wi-Fi 5, ax = Wi-Fi 6, be = Wi-Fi 7.
+Co znamená stav rozhraní „administratively down“?|port byl vypnut příkazem shutdown|do portu není zapojen kabel|port zablokoval protokol STP|port má špatnou IP adresu|Prosté „down“ značí problém na lince, například odpojený kabel.
+Jaké jádro má optické vlákno kategorie OM1?|62,5 μm|8 μm|50 μm|100 μm|OM2 až OM5 mají jádro 50 μm.
+Které broušení ferule je šikmé pod úhlem 8 stupňů?|APC|UPC|PC|FLAT|Angled Physical Contact.
+Co udává kategorie OS1 a OS2?|maximální útlum vlákna|průměr ochranného pláště|typ konektoru|počet vláken v kabelu|OS1 má 1 dB/km, OS2 0,4 dB/km.
+Jaký standard definuje Bluetooth?|IEEE 802.15.1|IEEE 802.11|IEEE 802.3|IEEE 802.1x|Bluetooth je síť typu PAN v pásmu 2,4 GHz.
+Do kolika kanálů je rozděleno pásmo 2,4 GHz (2,4000 až 2,4835 GHz)?|13|3|11|24|Ne všechny musí být všude povolené a sousední se překrývají.
+Co je DAC kabel?|metalický propoj s moduly na koncích|optický kabel pro desítky km|anténní kabel pro Wi-Fi|kabel pro konzoli routeru|Direct Attach Copper, na krátké vzdálenosti.
+K čemu slouží patch panel?|k zakončení metalické kabeláže v racku|k zesílení optického signálu|k napájení koncových zařízení|k filtrování rámců podle MAC|Je to pasivní prvek.
+#Ethernet, přepínání a STP|přednáška 4, cv. 5
+Jak dlouhá je MAC adresa?|48 bitů|32 bitů|64 bitů|128 bitů|6 bajtů zapsaných 12 hexadecimálními číslicemi.
+Co určuje první polovina MAC adresy (OUI)?|výrobce zařízení|typ přenosového média|číslo sítě|port na přepínači|Druhou polovinu přiděluje výrobce konkrétní kartě.
+Která adresa je broadcastová MAC adresa?|ff:ff:ff:ff:ff:ff|00:00:00:00:00:00|01:00:5e:00:00:16|33:33:00:00:00:01|Samé jedničky znamenají všechna rozhraní na spoji.
+Jak poznáte skupinovou (multicast) MAC adresu?|nejnižší bit prvního bajtu je 1|nejvyšší bit prvního bajtu je 1|poslední bajt má hodnotu ff|první tři bajty jsou nulové|Jde o tzv. I/G bit.
+Jaké jsou minimální a maximální délky datového pole rámce Ethernet II?|46 a 1500 B|64 a 1518 B|20 a 1500 B|46 a 1518 B|64 až 1518 B je délka celého rámce bez preambule.
+Jaká hodnota EtherType označuje IPv4?|0x0800|0x0806|0x86DD|0x8035|0x0806 je ARP, 0x86DD IPv6.
+K čemu slouží pole FCS?|k detekci bitových chyb rámce|k synchronizaci příjemce|k určení protokolu vyšší vrstvy|k řízení priority rámce|Obsahuje kontrolní součet CRC.
+Podle čeho se switch učí záznamy do CAM tabulky?|podle zdrojové MAC adresy a příchozího portu|podle cílové MAC adresy a odchozího portu|podle zdrojové IP adresy a příchozího portu|podle ARP tabulky routeru|Cílová adresa se používá až pro rozhodnutí o odeslání.
+Co udělá switch s unicastovým rámcem, jehož cílovou MAC nezná?|pošle ho všemi porty kromě příchozího|zahodí ho a pošle chybovou zprávu|pošle ho jen na port k routeru|vrátí ho odesílateli|Tzv. unknown unicast flooding.
+Která metoda přepínání ověří kontrolní součet celého rámce před odesláním?|store-and-forward|cut-through|fast-forwarding|fragment-free|Je výchozí v Cisco IOS, má ale vyšší latenci.
+Kolik bajtů načte fragment-free, než začne rámec odesílat?|64|14|46|1518|64 B je minimální velikost rámce, chrání to před kolizemi.
+Která podvrstva data-linkové vrstvy řeší přístup k médiu a fyzické adresy?|MAC|LLC|SFD|FCS|LLC (802.2) tvoří rozhraní k síťové vrstvě.
+Jakou metodu řízení přístupu používá Wi-Fi (802.11)?|CSMA/CA|CSMA/CD|token passing|polling|Ethernet 802.3 používal CSMA/CD.
+K čemu slouží protokol STP?|brání smyčkám blokováním redundantních portů|přiděluje IP adresy stanicím|spojuje více linek do jedné rychlejší|směruje pakety mezi sítěmi|Při výpadku aktivní linky záložní port odblokuje.
+Jak se volí root bridge?|nejnižší priorita, při shodě nejnižší MAC|nejvyšší priorita, při shodě nejvyšší MAC|nejvíce aktivních portů|nejrychlejší procesor přepínače|Všechny porty root bridge jsou designated.
+Jakou STP cenu má linka 1 Gbit/s?|4|1|19|100|100 Mbit/s má cenu 19.
+Co je typický příznak L2 smyčky?|broadcastová bouře a MAC flapping|vyčerpání DHCP adres|vysoké TTL v paketech|chybné DNS odpovědi|Rámce nemají TTL, takže kolují dokola.
+Kterým příkazem zobrazíte CAM tabulku na Cisco switchi?|show mac address-table|show arp|show ip route|show cam-ports|show arp ukazuje vazbu IP a MAC.
+#Připojení od ISP a topologie|přednáška 4
+Jaká topologie se dnes používá v lokálních sítích?|strom (rozšířená hvězda)|sběrnice|kruh|úplný mesh|Sběrnice a kruh jsou historie.
+Co platí pro ADSL?|downlink je rychlejší než uplink|uplink je rychlejší než downlink|oba směry jsou vždy stejně rychlé|přenáší se po koaxiálním kabelu|Asymetric DSL. Stejné rychlosti má SDSL.
+Jaký standard se používá pro data přes kabelovou televizi?|DOCSIS|VDSL2|LTE|WiMax|Vyžaduje kabelový modem.
+Co znamená zkratka FTTH?|optika až do domácnosti|optika jen k patě budovy|rychlý přenos souborů domů|pevné bezdrátové připojení|Fiber to the Home, FTTB končí v budově.
+Jaká je hlavní nevýhoda satelitního připojení uvedená v přednášce?|velké zpoždění|nedostupnost mimo města|nutnost telefonní linky|nemožnost přenášet IPv4|Paket musí na oběžnou dráhu a zpět. Je také dražší.
+Která generace mobilní sítě se označuje jako LTE?|4G|3G|2G|5G|GSM je 2G, UMTS 3G.
+Co znamená zkratka FUP u mobilních dat?|omezení objemu dat za období|způsob šifrování přenosu|typ pevné antény|druh veřejné IP adresy|Operátoři omezují množství přenesených dat.
+Která technologie patří mezi vylepšení sítě 2G pro data?|EDGE|HSDPA|LTE|VDSL2|EDGE se označuje jako 2,75G.
+#IPv4 adresy a podsítě|přednáška 2
+Kolik bitů má IPv4 adresa?|32|16|64|128|4 oktety.
+Do které třídy patří adresa 150.150.150.150?|B|A|C|D|Třída B má první bajt 128 až 191.
+Která adresa je privátní podle RFC 1918?|172.20.30.40|172.50.60.70|192.169.1.1|100.200.140.1|Privátní blok třídy B je 172.16.0.0/12.
+Co je adresa 169.254.10.5?|link-local (APIPA)|loopback|privátní dle RFC 1918|multicast|169.254.0.0/16 se nesmí směrovat.
+Jaké masce odpovídá prefix /26?|255.255.255.192|255.255.255.128|255.255.255.224|255.255.255.240|26 jedniček, poslední oktet 11000000.
+Jaké délce prefixu odpovídá maska 255.255.252.0?|/22|/20|/21|/23|8 + 8 + 6 jedniček.
+Kolik použitelných adres pro zařízení má síť /27?|30|32|27|62|2^5 − 2 = 30.
+Jaká je broadcast adresa sítě 147.229.147.96/27?|147.229.147.127|147.229.147.126|147.229.147.128|147.229.147.255|Blok má 32 adres: .96 až .127.
+Která adresa patří do sítě 100.99.98.0/23?|100.99.99.1|100.99.97.1|100.99.100.1|100.99.96.1|Síť zahrnuje 100.99.98.0 až 100.99.99.255.
+Která adresa patří do sítě 192.168.1.184/29?|192.168.1.190|192.168.1.180|192.168.1.195|192.168.1.192|Rozsah je .184 až .191.
+Jaký nejdelší prefix stačí pro síť se 100 zařízeními?|/25|/24|/26|/27|2^7 − 2 = 126 adres.
+Jaký prefix se hodí pro spoj point-to-point mezi routery?|/30|/27|/28|/29|2 použitelné adresy.
+Kolik bitů je třeba přidat k prefixu, abyste vytvořili 7 podsítí?|3|2|4|7|2^3 = 8 ≥ 7.
+Co je supernetting?|sloučení více sítí do jedné s kratším prefixem|rozdělení sítě na menší s delším prefixem|překlad privátních adres na veřejné|přidělování adres z MAC adresy|Zmenšuje směrovací tabulku.
+Která organizace spravuje přidělování adres v Evropě?|RIPE NCC|ARIN|APNIC|LACNIC|RIPE NCC pokrývá Evropu, Blízký východ a střední Asii.
+Do které třídy patří adresa 224.0.0.5?|D|C|E|B|Třída D (224 až 239) je určena pro multicast.
+Který rozsah prvního bajtu má třída C?|192 až 223|128 až 191|224 až 239|1 až 126|Třída C má výchozí prefix /24.
+Jaká je adresa sítě pro uzel 192.168.55.150/26?|192.168.55.128|192.168.55.0|192.168.55.150|192.168.55.192|Síť zahrnuje .128 až .191.
+Která adresa NEPATŘÍ do sítě 40.140.240.0/21?|40.140.249.4|40.140.242.243|40.140.247.255|40.140.241.1|Rozsah /21 končí adresou 40.140.247.255.
+#IPv6 adresy|přednášky 2 a 5
+Jak správně zkrátit 2001:0000:a000:0001:0000:0000:0000:0000?|2001:0:a000:1::|2001::a000:1::|2001:0:a:1::|21:0:a000:1::|Dvojitou dvojtečku lze použít jen jednou a koncové nuly v kvartetu se nevypouští.
+Jaký prefix mají globální individuální adresy?|2000::/3|fe80::/10|fc00::/7|ff00::/8|Obdoba veřejných IPv4 adres.
+Jaký prefix mají link-local adresy?|fe80::/10|2000::/3|fc00::/7|ff00::/8|Neprojdou přes router.
+Jaký prefix mají multicastové adresy?|ff00::/8|fe80::/10|fc00::/7|::/128|Multicast v IPv6 nahrazuje broadcast.
+Která adresa je v IPv6 loopback?|::1|::|ff02::1|fe80::1|:: je nespecifikovaná adresa.
+Na kterou adresu se posílá zpráva všem IPv6 routerům na lince?|ff02::2|ff02::1|ff02::5|ff05::1:3|ff02::1 jsou všechny stanice.
+Jaká je délka záhlaví IPv6 paketu?|40 B|20 B|60 B|128 B|IPv4 má povinné záhlaví 20 B.
+Které pole IPv6 je obdobou TTL?|Hop Limit|Next Header|Flow Label|Traffic Class|Router ho při průchodu snižuje.
+Jaký identifikátor rozhraní vznikne metodou mEUI-64 z MAC 00:01:02:aa:bb:cc?|0201:02ff:feaa:bbcc|0001:02ff:feaa:bbcc|0201:02aa:ffff:bbcc|0001:02aa:bbcc:fffe|Vloží se fffe doprostřed a invertuje se 7. bit.
+Kolik bitů má obvykle pole subnet ID u globální adresy s prefixem /48?|16|8|32|64|Zbývá 64 bitů na identifikátor rozhraní.
+Jaký prefix mají unikátní lokální adresy?|fc00::/7|fe80::/10|2000::/3|ff00::/8|Obdoba privátních IPv4 adres, nesměrují se Internetem.
+K čemu slouží dočasná (temporary) IPv6 adresa?|k odchozí komunikaci kvůli soukromí|jako trvalá adresa serveru|jako adresa výchozí brány|k překladu na IPv4|Pravidelně se mění.
+#IP záhlaví, ARP, NDP a SLAAC|přednáška 5, cv. 6
+Co se stane, když TTL paketu klesne na 0 mimo cílovou síť?|zahodí se a odesílateli jde ICMP zpráva|zahodí se bez jakéhokoli oznámení|pošle se zpět stejnou cestou|router TTL obnoví na výchozí hodnotu|Jde o zprávu Time Exceeded.
+Jaký kód protokolu v IPv4 záhlaví má UDP?|17|1|6|47|1 = ICMP, 6 = TCP.
+Co znamená příznak DF v IPv4 záhlaví?|paket se nesmí fragmentovat|následuje další fragment|jde o poslední fragment|paket má vysokou prioritu|MF znamená More Fragments.
+Jaké je MTU rámce Ethernet II?|1500 B|576 B|1518 B|65 535 B|Větší pakety se musí rozdělit.
+Kde se skládají fragmenty IP paketu zpět?|v cílovém zařízení|na každém routeru po cestě|na prvním přepínači|u odesílatele po potvrzení|Fragmenty se sestaví až v cíli.
+Na jakou MAC adresu se posílá ARP Request?|ff:ff:ff:ff:ff:ff|00:00:00:00:00:00|na MAC hledané stanice|na MAC DHCP serveru|ARP Reply se vrací unicastem.
+Jakou hodnotu má Opcode u ARP Reply?|2|0|1|8|1 je Request.
+Pro jakou adresu hledá stanice MAC, když posílá paket do jiné sítě?|pro výchozí bránu|pro cílovou stanici|pro DNS server|pro broadcast cílové sítě|MAC adresy platí jen v rámci lokální sítě.
+Které zprávy u IPv6 nahrazují ARP Request a Reply?|Neighbor Solicitation a Advertisement|Router Solicitation a Advertisement|Echo Request a Reply|Solicit a Advertise z DHCPv6|ICMPv6 typy 135 a 136.
+Co obsahuje Router Advertisement pro SLAAC?|prefix sítě a jeho délku|konkrétní IPv6 adresu stanice|seznam sousedních MAC adres|směrovací tabulku routeru|Identifikátor rozhraní si stanice vytvoří sama.
+Který příznak RA říká, že adresu i nastavení má stanice získat z DHCPv6?|M|A|O|R|O znamená jen doplňkové informace z DHCPv6.
+Odkud stanice s DHCPv6 získá výchozí bránu?|ze zdrojové adresy zprávy RA|z volby DHCPv6 serveru|z DNS záznamu routeru|z odpovědi Neighbor Advertisement|Bránou je link-local adresa routeru.
+Jaký útok zneužívá toho, že ARP neověřuje odpovědi?|ARP spoofing (cache poisoning)|DNS amplification|SYN flood|port scanning|Na přepínačích pomáhá Dynamic ARP Inspection.
+K čemu slouží prvních 6 bitů pole typu služby (DSCP)?|k řešení kvality služeb (QoS)|k označení fragmentu paketu|ke kontrole chyb záhlaví|k určení verze protokolu|Zbylé 2 bity (ECN) signalizují zahlcení.
+Jaká je minimální délka záhlaví IPv4?|20 B|8 B|40 B|60 B|S volitelnými položkami může mít až 60 B.
+K čemu sloužil protokol RARP?|k nalezení IP adresy ke známé MAC|k nalezení MAC ke známé IP|k překladu jména na adresu|ke směrování mezi sítěmi|Dnes ho nahrazuje DHCP.
+#Směrování a ICMP|cv. 7
+Podle čeho vybírá router záznam, když cíli vyhovuje více sítí?|podle nejdelší shody prefixu|podle nejkratšího prefixu|podle stáří záznamu|podle pořadí zadání|Tzv. longest match.
+Čím se rozhodne mezi dvěma cestami ke stejné síti?|nižší administrativní vzdáleností, pak metrikou|vyšší metrikou, pak administrativní vzdáleností|nižším TTL, pak délkou prefixu|vyšším číslem rozhraní|U obou hodnot platí, že nižší je lepší.
+Který příkaz správně nastaví statickou cestu do sítě 192.168.2.0/24 přes 192.168.12.2?|ip route 192.168.2.0 255.255.255.0 192.168.12.2|ip route 192.168.12.2 255.255.255.0 192.168.2.0|route add 192.168.2.0/24 gw 192.168.12.2|ip static 192.168.2.0 /24 192.168.12.2|Pořadí je cílová síť, maska, brána.
+Jak vypadá výchozí cesta IPv4 na routeru?|ip route 0.0.0.0 0.0.0.0 brána|ip route 255.255.255.255 0.0.0.0 brána|ip route 127.0.0.0 255.0.0.0 brána|ip default 0.0.0.0/32 brána|U IPv6 se zapisuje ::/0.
+Který příkaz zapne směrování IPv6 na Cisco routeru?|ipv6 unicast-routing|ipv6 routing enable|ip routing ipv6|ipv6 forward all|Bez něj router neposílá ani RA.
+Co ve směrovací tabulce Cisco označuje písmeno C?|přímo připojenou síť|staticky zadanou cestu|cestu z OSPF|výchozí bránu|S je statická, L lokální, O OSPF.
+Která ICMP zpráva je klíčem k fungování traceroute?|Time Exceeded|Echo Request|Redirect|Router Advertisement|Postupně se zvyšuje TTL a routery po cestě vracejí Time Exceeded.
+Jak se jmenuje příkaz pro trasování cesty ve Windows?|tracert|traceroute|pathtrace|route trace|Na Linuxu a Ciscu je to traceroute.
+Co vznikne, když si dva routery navzájem nastaví výchozí cestu?|směrovací smyčka|broadcastová bouře na L2|fragmentace paketů|automatické vyvažování zátěže|Pakety na neznámé adresy kolují, dokud nevyprší TTL.
+Která ICMP zpráva oznamuje, že cíl nelze dosáhnout?|Destination Unreachable|Time Exceeded|Echo Reply|Redirect|Konkrétní důvod určuje kód zprávy.
+Které ICMP zprávy používá příkaz ping?|Echo Request a Echo Reply|Router Solicitation a Advertisement|Time Exceeded a Redirect|Neighbor Solicitation a Advertisement|Ping pošle žádost a čeká na odpověď.
+#Transportní vrstva|cv. 8
+Které zprávy tvoří navázání TCP spojení?|SYN, SYN+ACK, ACK|SYN, ACK, FIN|ACK, SYN+ACK, SYN|HELLO, ACK, OK|Tzv. three-way handshake.
+Jak probíhá řádné ukončení TCP spojení?|FIN, ACK, FIN, ACK|FIN, SYN, ACK|RST, ACK, RST, ACK|SYN, FIN, ACK|Každá strana uzavírá svůj směr zvlášť.
+Který protokol je spojovaný a spolehlivý?|TCP|UDP|IP|ICMP|UDP je nespojovaný a nespolehlivý.
+Které pole najdete v TCP záhlaví, ale ne v UDP?|pořadové číslo|zdrojový port|cílový port|kontrolní součet|UDP má jen porty, délku a kontrolní součet.
+Co určuje velikost okna v TCP?|kolik dat lze poslat bez potvrzení|kolik spojení server přijme|jak velké může být záhlaví|jak dlouho zůstane soket otevřený|Jde o mechanismus sliding window.
+Co znamená stav soketu LISTEN?|proces čeká na příchozí spojení|spojení právě přenáší data|spojení bylo ukončeno|klient odeslal požadavek|Navázané spojení má stav ESTABLISHED.
+Co tvoří soket?|IP adresa a číslo portu|MAC adresa a číslo portu|IP adresa a MAC adresa|dvě čísla portů|Soketový pár pak identifikuje spojení.
+Odesílatel pošle segment se SEQ 1000 a 200 B dat. Jaké ACK očekává?|1200|1001|1199|1201|ACK udává číslo dalšího očekávaného bajtu.
+Která z těchto služeb typicky používá UDP?|DNS dotaz|SSH relace|přenos souboru přes FTP|webová stránka přes HTTP/1.1|UDP používá také DHCP, TFTP, VoIP nebo IPTV.
+Co se stane, když UDP dotaz míří na stroj, kde neběží DNS server?|UDP nic neopakuje, chybu ohlásí ICMP nebo vyprší čas|UDP samo naváže spojení znovu|UDP pošle paket s příznakem RST|UDP přepne na potvrzovaný přenos|UDP nemá potvrzování ani vlastní opakování.
+Jak se nazývá rozsah portů 0 až 1023?|dobře známé (well-known)|registrované|dynamické|privátní|Dále následují registrované a dynamické porty.
+Kterým příkazem na Linuxu zobrazíte TCP sokety s procesy?|ss -tanp|ss -uanp|ip -tanp|arp -a|Písmeno t znamená TCP, u znamená UDP.
+#DHCP a DNS|cv. 9
+K čemu slouží příkaz ip dhcp excluded-address?|vyřadí adresy z přidělování|zakáže klienta podle MAC adresy|odstraní existující zápůjčku|vypne DHCP na rozhraní|Typicky pro statické adresy brány a serverů.
+Který příkaz v DHCP poolu nastaví výchozí bránu?|default-router|default-gateway|ip route|gateway-address|DNS server nastavuje dns-server.
+Kterým příkazem ve Windows získáte novou DHCP zápůjčku?|ipconfig /renew|ipconfig /release|ipconfig /flushdns|netstat -r|/release zápůjčku odebere.
+Který transportní protokol a porty používá DHCPv4?|UDP 67 a 68|TCP 67 a 68|UDP 546 a 547|TCP 53|546 a 547 patří DHCPv6.
+Jaký záznam DNS mapuje jméno na IPv6 adresu?|AAAA|A|PTR|CNAME|A je pro IPv4.
+Jaký záznam DNS slouží pro reverzní překlad?|PTR|SOA|NS|MX|Mapuje IP adresu na doménové jméno.
+Který záznam určuje poštovní server domény?|MX|NS|TXT|CNAME|Mail Exchanger.
+Co je záznam CNAME?|alias jednoho jména na jiné|adresa autoritativního serveru|textová poznámka k doméně|sériové číslo zóny|Canonical Name.
+Co musíte udělat se sériovým číslem v SOA po úpravě zóny?|zvýšit ho|vynulovat ho|ponechat beze změny|smazat celý záznam|Obvyklý formát je rok, měsíc, den, číslo úpravy.
+V jaké speciální doméně jsou reverzní záznamy pro 172.16.1.0/24?|1.16.172.in-addr.arpa|172.16.1.in-addr.arpa|1.16.172.ip6.arpa|reverse.172.16.1.arpa|Oktety se zapisují v obráceném pořadí.
+Jaký port používá DNS?|53|23|67|80|Běžné dotazy jdou přes UDP.
+Který linuxový nástroj ukáže DNS odpověď nejpodrobněji?|dig|ping|ifconfig|arp|Zobrazí mimo jiné ANSWER SECTION.
+Které porty používá DHCPv6?|UDP 546 a 547|UDP 67 a 68|TCP 546 a 547|UDP 53 a 54|Klient používá 546, server 547.
+Kterým příkazem přiřadíte DHCPv6 pool k rozhraní?|ipv6 dhcp server název|ipv6 dhcp pool název|ip helper-address název|ipv6 address dhcp název|ipv6 dhcp pool pool vytváří, ipv6 dhcp server ho přiřazuje.
+Jak se jmenuje hlavní konfigurační soubor DNS serveru named?|/etc/named.conf|/etc/resolv.conf|/etc/hosts|/var/named/db.primy|resolv.conf nastavuje DNS server na klientovi.
+Kterým nástrojem zkontrolujete syntaxi zónového souboru?|named-checkzone|named-checkconf|dig|systemctl status|named-checkconf kontroluje hlavní konfiguraci.
+#Aplikační vrstva|přednáška 9, cv. 10
+Jaký je dobře známý port HTTPS?|443|80|22|8443|HTTP používá port 80.
+Nad čím běží HTTP/3?|nad UDP|nad TCP|přímo nad IP|nad ICMP|Odstraňuje tím head-of-line blocking.
+Která část URL následuje za znakem ?|query|fragment|host|schéma|Fragment začíná znakem #.
+Kde jsou u metody GET vidět odesílaná data?|přímo v URL|jen v těle zprávy|jen v certifikátu|jen v odpovědi serveru|POST je posílá v těle zprávy.
+Co znamená stavový kód 404?|zdroj nebyl nalezen|přístup je zakázán|chyba na straně serveru|trvalé přesměrování|403 je Forbidden, 301 přesměrování.
+Do které skupiny patří kód 503?|chyba serveru|chyba klienta|přesměrování|úspěch|Kódy 5xx, 503 je Service Unavailable.
+Která hlavička je v HTTP/1.1 povinná?|Host|Referer|From|Cookie|Umožňuje více webů na jedné IP.
+Kterou hlavičkou server ukládá cookie do prohlížeče?|Set-Cookie|Cookie|Location|Server|Prohlížeč ji pak vrací v hlavičce Cookie.
+Proč se používají cookies?|HTTP je bezstavový protokol|HTTP neumí přenášet obrázky|TCP nezaručuje pořadí dat|prohlížeč nemá mezipaměť|Cookies udržují informace mezi požadavky.
+Jaký port má řídicí spojení FTP?|21|20|22|23|Port 20 slouží datům v aktivním režimu.
+Kdo navazuje datové spojení v pasivním režimu FTP?|klient|server|router s NAT|DNS resolver|V aktivním režimu ho navazuje server.
+Server odpoví 227 (195,113,194,133,197,100). Jaký port otevřel?|50532|19797|25797|297|197 × 256 + 100 = 50532.
+Na čem je založeno SFTP?|na SSH|na FTP s vrstvou TLS|na HTTPS|na Telnetu|FTP s TLS je FTPS.
+Jaký je hlavní bezpečnostní problém Telnetu?|přenáší data i heslo nešifrovaně|neumí ověřit heslo|funguje jen v lokální síti|používá nespolehlivé UDP|Náhradou je SSH na portu 22.
+Který port používá Remote Desktop (RDP)?|3389|5900|5938|8080|VNC používá 5900, TeamViewer 5938.
+Proč je v nástrojích prohlížeče vidět obsah HTTPS, ale ve Wiresharku ne?|prohlížeč má data před šifrováním a po dešifrování|Wireshark neumí zachytit TCP|HTTPS posílá data jiným rozhraním|prohlížeč si od serveru vyžádá kopii bez šifry|Wireshark vidí jen šifrovaný provoz na lince.
+Která metoda HTTP žádá jen o hlavičky odpovědi?|HEAD|GET|OPTIONS|TRACE|OPTIONS zjišťuje podporované metody.
+Co přinesla verze HTTP/2?|binární formát a multiplexování|první podporu hlaviček|přenos přes UDP|zrušení stavových kódů|HTTP/3 pak přešlo na UDP.
+Která hlavička odpovědi udává novou adresu při přesměrování?|Location|Referer|Host|Accept|Používá se s kódy 3xx.
+Co udává hlavička Content-Type?|typ přenášeného objektu|velikost odpovědi v bajtech|způsob komprese obsahu|datum vypršení platnosti|Komprese se uvádí v Content-Encoding.
+Kterým příkazem FTP klient sdělí serveru svůj port v aktivním režimu?|PORT|PASV|USER|CWD|PASV naopak žádá o port serveru.
+#Bezpečnost a monitoring|přednáška 10
+Co znamená zkratka CIA v bezpečnosti?|důvěrnost, integrita, dostupnost|kontrola, identita, autorizace|certifikát, integrita, autentizace|důvěrnost, izolace, audit|Confidentiality, Integrity, Availability.
+Čím se typicky ověřuje integrita dat?|hash funkcí|překladem adres|redundancí linek|skenováním portů|Změna dat změní otisk.
+Který malware se sám rychle šíří sítí?|červ|virus|trojský kůň|honeypot|Virus potřebuje činnost uživatele.
+Co je cílem DoS útoku?|znepřístupnit službu|tajně číst komunikaci|uhodnout heslo správce|zmapovat adresy sítě|DDoS využívá více zdrojů.
+Co dělá ransomware?|zablokuje data a žádá výkupné|potají zrcadlí provoz portu|mění záznamy v CAM tabulce|zobrazuje nevyžádanou reklamu|Obranou jsou hlavně zálohy.
+Co znamená pravidlo zálohování 3-2-1?|3 kopie, 2 média, 1 jiná lokalita|3 lokality, 2 kopie, 1 médium|3 média, 2 správci, 1 kopie|zálohy po 3 dnech, 2 týdnech a 1 měsíci|Zálohy je vhodné občas zkusit obnovit.
+Jaký je rozdíl mezi IDS a IPS?|IDS jen detekuje, IPS dokáže i zasáhnout|IDS blokuje, IPS jen zapisuje do logu|IDS chrání jen Wi-Fi, IPS jen kabely|IDS šifruje provoz, IPS ho dešifruje|IPS může při chybné konfiguraci blokovat i validní provoz.
+Co znamená AAA?|autentizace, autorizace, účtování|adresace, autorizace, aktualizace|autentizace, antivirus, archivace|audit, analýza, autorizace|Accounting znamená záznam aktivit.
+Co povolí stavový firewall (SPI) navíc?|návratový provoz již povolených spojení|jakýkoli provoz zvenčí|provoz jen podle MAC adres|provoz bez kontroly hlaviček|Sleduje stav spojení.
+Kam se ve firmě umisťují veřejně dostupné servery?|do DMZ|do vnitřní LAN|na honeypot|za SPAN port|Demilitarizovaná zóna.
+Jaký standard blokuje port přepínače, dokud se uživatel neautentizuje?|802.1x|802.3at|802.11ax|802.15.1|Využívá EAP a např. RADIUS server.
+Co je honeypot?|záměrně slabě chráněný systém pro sledování útoků|silně chráněný server se zálohami|zařízení pro šifrování VPN tunelu|proxy pro zrychlení webu|Slouží ke studiu útoků a malwaru.
+Co dělá reverzní proxy?|stojí před servery a rozkládá na ně zátěž|skrývá klienty při přístupu na web|překládá doménová jména na adresy|přiděluje adresy v privátní síti|Forward proxy naopak zastupuje klienty.
+Co obsahují záznamy NetFlow?|údaje z hlaviček a statistiky toků|kompletní obsah všech paketů|hesla přihlášených uživatelů|konfigurace síťových prvků|IP adresy, porty, protokol, časy, počty bajtů.
+K čemu slouží SPAN port?|zrcadlí provoz na monitorovací port|napájí sondu po kabelu|blokuje smyčky v topologii|šifruje provoz ke kolektoru|Switched Port Analyzer.
+Jaká VPN propojuje dvě samostatné sítě poboček?|site-to-site|remote access|forward proxy|port redirection|Remote access připojuje jednotlivého uživatele.
+Co VPN typicky zajišťuje?|autenticitu, integritu a šifrování|rychlejší linku a nižší zpoždění|veřejnou adresu pro každý server|ochranu před výpadkem proudu|Odposlechnutá data nelze rozluštit.
+Jak se řeší přednost hlasového provozu na zahlcené lince?|pomocí QoS a značek DSCP|pomocí protokolu STP|pomocí záznamu MX|pomocí honeypotu|Pakety se řadí do front podle priority.
+Co znamená nepopiratelnost (non-repudiation)?|autor nemůže popřít, že data vytvořil|data nelze nikdy smazat|uživatel nemusí zadávat heslo|služba je stále dostupná|Zajišťuje ji digitální podpis.
+Co patří mezi průzkumné (reconnaissance) útoky?|skenování portů nástrojem nmap|zahlcení serveru dotazy|zašifrování disku obětí|zálohování konfigurace|Cílem je získat informace o cíli.`;
+const topics=[];
+for(const l of RAW.trim().split('\n')){const p=l.split('|');
+ if(l[0]==='#')topics.push({name:p[0].slice(1),src:p[1],q:[]});
+ else{const t=topics[topics.length-1];t.q.push({t:t,text:p[0],a:p[1],opts:p.slice(1,5),why:p[5]})}}
+const total=topics.reduce((s,t)=>s+t.q.length,0);
+const app=document.getElementById('app'),L='ABCD';
+let cfg={off:[],n:'20',exam:false},run=null;
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){if(k.startsWith('on'))e[k]=attrs[k];else if(k in e&&k!=='list')e[k]=attrs[k];else e.setAttribute(k,attrs[k])}e.append(...kids.filter(x=>x!=null&&x!==false));return e}
+function mix(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const head=()=>[el('h1',null,'Test z počítačových sítí'),el('div',{className:'pairs'},...['#e8872b','#2e9a5b','#2b7cc4','#8a5a3b'].map(c=>el('i',{style:'background:'+c}))),
+ el('div',{className:'row',style:'margin-bottom:14px'},...[['list','Seznam všech otázek'],['cards','Po jedné otázce (šipky ← →)'],['test','Zkušební test']].map(([v,t])=>el('label',null,el('input',{type:'radio',name:'view',id:'v-'+v,checked:mode===v,onchange:()=>{mode=v;pos=0;run=null;if(v==='test')setup();else browse()}}),el('span',null,t))))];
+let mode='list',pos=0,topic='all',onlyWrong=false,auto=true,view=[];
+let st={ans:{},wrong:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem('progress')||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('progress',JSON.stringify(st))}catch(e){}};
+const all=topics.flatMap(t=>t.q);
+// stable mixed order, so the right answer is never always first
+function fixed(q){const h=s=>{let x=7;for(const c of q.text+s)x=(Math.imul(x,31)+c.charCodeAt(0))|0;return x>>>0};return q.opts.slice().sort((a,b)=>h(a)-h(b))}
+function build(){view=all.filter(q=>(topic==='all'||topics.indexOf(q.t)===+topic)&&(!onlyWrong||st.wrong[q.text])).map(q=>({q,opts:auto?mix(q.opts):fixed(q)}));pos=0}
+let stats;
+function count(){const d=view.filter(v=>st.ans[v.q.text]!==undefined),g=d.filter(v=>st.ans[v.q.text]===v.q.a).length;
+ stats.textContent='Otázek ve výběru: '+view.length+' · správně: '+g+' · špatně: '+(d.length-g)+' · zbývá: '+(view.length-d.length)}
+function card(v,i){const box=el('div',{className:'card q'});
+ const draw=()=>{const q=v.q,p=st.ans[q.text],done=p!==undefined;
+  box.replaceChildren(el('div',{className:'tag'},el('b',null,q.t.name+' · '+q.t.src),el('span',null,'Otázka '+(i+1)+' / '+view.length)),el('h2',null,q.text),
+   ...v.opts.map((o,k)=>el('button',{className:'opt'+(done&&o===q.a?' ok':done&&o===p?' no':''),disabled:done,onclick:()=>{st.ans[q.text]=o;if(o===q.a)delete st.wrong[q.text];else st.wrong[q.text]=1;keep();draw();count()}},el('b',null,L[k]),el('span',null,o+(done&&o===q.a?' ✓':done&&o===p?' ✗':'')))),
+   done?el('div',{className:'fb '+(p===q.a?'ok':'no'),role:'status'},
+    el('div',{className:'fbh'},el('strong',{className:p===q.a?'good':'bad'},p===q.a?'✓ Správně!':'✗ Špatně!'),
+     el('button',{className:'again',onclick:()=>{delete st.ans[q.text];keep();if(auto)v.opts=mix(v.opts);draw();count();box.querySelector('.opt').focus({preventScroll:true})}},'Zkusit otázku znovu')),
+    el('div',null,q.why)):'')};
+ draw();return box}
+let armed=false;
+function browse(){if(!view.length&&!onlyWrong)build();stats=el('div',{className:'badge',style:'margin-top:12px'});armed=false;
+ const sel=el('select',{id:'topic','aria-label':'Filtrovat podle tématu',onchange:e=>{topic=e.target.value;onlyWrong=false;build();browse()}},el('option',{value:'all'},'Všechna témata'),...topics.map((t,i)=>el('option',{value:String(i)},t.name)));
+ sel.value=topic;
+ const reset=el('button',{className:'danger',onclick:()=>{if(!armed){armed=true;reset.textContent='Opravdu smazat? Klikněte znovu';return}st={ans:{},wrong:{}};keep();onlyWrong=false;build();browse()}},'Vynulovat pokrok');
+ const tools=el('div',{className:'card tools'},sel,
+  el('div',{className:'row'},
+   el('button',{onclick:()=>{view=mix(view);pos=0;browse()}},'Zamíchat otázky'),
+   el('button',{onclick:()=>{view.forEach(v=>v.opts=mix(v.opts));browse()}},'Zamíchat odpovědi'),
+   el('button',{className:'warn',onclick:()=>{onlyWrong=!onlyWrong;if(onlyWrong){for(const k in st.wrong)delete st.ans[k];keep()}build();browse()}},onlyWrong?'Zpět na všechny otázky':'Procvičit jen chyby'),reset),
+  el('div',{className:'row'},el('label',null,el('input',{type:'checkbox',id:'auto',checked:auto,onchange:e=>{auto=e.target.checked;view.forEach(v=>v.opts=auto?mix(v.q.opts):fixed(v.q));browse()}}),el('span',null,'Automaticky míchat odpovědi (A–D)'))),stats);
+ let body;
+ if(!view.length)body=[el('div',{className:'card'},onlyWrong?'V tomto výběru nemáte žádné chyby.':'Žádné otázky.')];
+ else if(mode==='cards'){const move=d=>{pos=Math.min(view.length-1,Math.max(0,pos+d));browse()};
+  body=[card(view[pos],pos),el('div',{className:'row'},el('button',{id:'prev',disabled:pos===0,onclick:()=>move(-1)},'← Předchozí'),el('button',{id:'fwd',className:'main',disabled:pos===view.length-1,onclick:()=>move(1)},'Další →'))]}
+ else body=view.map(card);
+ const y=scrollY;app.replaceChildren(...head(),tools,...body);count();scrollTo(0,y)}
+function save(){try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}}
+function setup(){run=null;
+ const info=el('p',{className:'mut'}),go=el('button',{className:'main',onclick:()=>start(pool())},'Spustit test');
+ const pool=()=>{let q=mix(topics.filter((t,i)=>!cfg.off.includes(i)).flatMap(t=>t.q));return cfg.n==='all'?q:q.slice(0,+cfg.n)};
+ const upd=()=>{const av=topics.reduce((s,t,i)=>s+(cfg.off.includes(i)?0:t.q.length),0);go.disabled=!av;info.textContent=av?'Test bude mít '+(cfg.n==='all'?av:Math.min(av,+cfg.n))+' otázek z '+av+' vybraných.':'Vyberte alespoň jedno téma.';save()};
+ const boxes=topics.map((t,i)=>el('label',null,el('input',{type:'checkbox',id:'t'+i,checked:!cfg.off.includes(i),onchange:e=>{cfg.off=cfg.off.filter(x=>x!==i);if(!e.target.checked)cfg.off.push(i);upd()}}),el('span',null,t.name),el('span',{className:'small mut'},String(t.q.length))));
+ const all=v=>{cfg.off=v?[]:topics.map((t,i)=>i);boxes.forEach(b=>b.querySelector('input').checked=v);upd()};
+ const radio=(name,val,cur,text,fn)=>el('label',null,el('input',{type:'radio',name,id:name+val,checked:cur===val,onchange:()=>{fn(val);upd()}}),el('span',null,text));
+ app.replaceChildren(...head(),el('p',{className:'mut'},total+' otázek ABCD z přednášek a cvičení. Správná je vždy právě jedna odpověď.'),
+  el('div',{className:'card'},
+   el('fieldset',null,el('legend',null,'Témata'),...boxes,el('div',{className:'row'},el('button',{onclick:()=>all(true)},'Vybrat vše'),el('button',{onclick:()=>all(false)},'Zrušit výběr'))),
+   el('fieldset',null,el('legend',null,'Počet otázek'),el('div',{className:'row'},...['10','20','40','all'].map(v=>radio('n',v,cfg.n,v==='all'?'všechny':v,x=>cfg.n=x)))),
+   el('fieldset',null,el('legend',null,'Režim'),radio('m','learn',cfg.exam?'exam':'learn','Učení: správná odpověď se ukáže hned',()=>cfg.exam=false),radio('m','exam',cfg.exam?'exam':'learn','Zkouška: vyhodnocení až na konci',()=>cfg.exam=true)),
+   info,go));
+ upd()}
+function start(qs){run={exam:cfg.exam,i:0,items:qs.map(q=>({q,opts:mix(q.opts),pick:null}))};show();scrollTo(0,0)}
+function show(){const {items,i,exam}=run,it=items[i],done=it.pick!==null&&!exam,last=i===items.length-1;
+ const opts=it.opts.map((o,k)=>el('button',{className:'opt'+(done&&o===it.q.a?' ok':done&&o===it.pick?' no':!done&&o===it.pick?' sel':''),disabled:done,'aria-pressed':String(o===it.pick),onclick:()=>{it.pick=o;show()}},el('b',null,L[k]),el('span',null,o)));
+ const note=el('div',{className:'note','aria-live':'polite'},done?el('span',null,el('strong',{className:it.pick===it.q.a?'good':'bad'},it.pick===it.q.a?'Správně. ':'Špatně. '),it.q.why):null);
+ app.replaceChildren(...head(),
+  el('div',{className:'small mut'},'Otázka '+(i+1)+' z '+items.length+' · '+it.q.t.name),
+  el('div',{className:'bar'},el('i',{style:'width:'+(i+1)/items.length*100+'%'})),
+  el('div',{className:'card'},el('h2',null,it.q.text),...opts,note,
+   el('div',{className:'row'},exam&&i>0&&el('button',{onclick:()=>{run.i--;show()}},'Předchozí'),
+    el('button',{className:'main',id:'next',disabled:!exam&&!done,onclick:()=>{if(last)result();else{run.i++;show()}}},last?'Vyhodnotit':'Další'))),
+  el('button',{onclick:setup},'Ukončit test'));
+}
+function result(){const items=run.items,good=items.filter(x=>x.pick===x.q.a).length,wrong=items.filter(x=>x.pick!==x.q.a);run=null;
+ const by=topics.map(t=>{const m=items.filter(x=>x.q.t===t);return m.length?el('div',{className:'row',style:'justify-content:space-between;flex-wrap:nowrap'},el('span',null,t.name),el('span',{className:'small'},m.filter(x=>x.pick===x.q.a).length+'/'+m.length)):null});
+ app.replaceChildren(...head(),
+  el('div',{className:'card'},el('div',{className:'score'},Math.round(good/items.length*100)+' %'),el('p',null,good+' z '+items.length+' správně'),...by.filter(Boolean)),
+  el('div',{className:'row',style:'margin-bottom:20px'},wrong.length?el('button',{className:'main',onclick:()=>start(mix(wrong.map(x=>x.q)))},'Zopakovat chybné ('+wrong.length+')'):null,el('button',{onclick:setup},'Nový test')),
+  ...wrong.map(x=>el('div',{className:'card'},el('div',{className:'small mut'},x.q.t.name+' · '+x.q.t.src),el('h2',null,x.q.text),el('p',{className:'bad'},'Vaše odpověď: '+(x.pick===null?'bez odpovědi':x.pick)),el('p',{className:'good'},'Správně: '+x.q.a),el('p',null,x.q.why))));
+ scrollTo(0,0)}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+ if(!run&&mode!=='cards')return;
+ if(!run&&(k==='arrowleft'||k==='arrowright')){e.preventDefault();document.getElementById(k==='arrowleft'?'prev':'fwd')?.click();return}let n='abcd'.indexOf(k);if(n<0)n='1234'.indexOf(k);
+ const o=app.querySelectorAll('.opt');if(k.length===1&&n>=0&&o[n]&&!o[n].disabled){o[n].click();document.getElementById('next')?.focus()}});
+browse();
+</script>
+</body>
+</html>
